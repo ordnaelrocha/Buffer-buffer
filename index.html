@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buffers Pro+ | Gestão de Inventário</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 10px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .logo-area { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-icon {
+      background: var(--primary);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-text h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px; }
+    .logo-text span { font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: -4px; }
+
+    .action-bar { display: flex; gap: 0.75rem; flex: 1; max-width: 500px; }
+
+    input {
+      width: 100%;
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+    .btn-ghost { background: transparent; color: var(--text-muted); padding: 0.5rem; }
+    .btn-ghost:hover { background: #fee2e2; color: var(--danger); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .stat-card label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+    .stat-card div { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+
+    .buffers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .buffer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fcfcfd;
+    }
+
+    /* Estilo do Nome Editável */
+    .editable-name {
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      color: var(--text-main);
+      max-width: 80%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .editable-name:hover {
+      background: #f1f5f9;
+      border-color: var(--border);
+    }
+
+    .editable-name:focus {
+      background: white;
+      border-color: var(--primary);
+      outline: none;
+      cursor: text;
+    }
+
+    .item-list { padding: 0.75rem; flex: 1; min-height: 150px; }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      padding: 0.5rem;
+      border-radius: 6px;
+      margin-bottom: 0.25rem;
+    }
+
+    .item-row:hover { background: var(--bg); }
+    
+    .item-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #f1f5f9;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .item-qty-controls {
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+      gap: 0.5rem;
+    }
+
+    .qty-display { font-weight: 700; min-width: 30px; text-align: center; }
+
+    .btn-qty {
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: white;
+      cursor: pointer;
+    }
+
+    .card-footer {
+      padding: 1rem;
+      border-top: 1px solid var(--border);
+      background: #fcfcfd;
+    }
+
+    .add-item-form { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+
+    .support-banner {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 2.5rem;
+      border-radius: var(--radius);
+      text-align: center;
+      margin: 4rem 0;
+    }
+
+    .support-banner a {
+      display: inline-block;
+      margin-top: 1.2rem;
+      background: white;
+      color: #059669;
+      padding: 0.8rem 2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrapper">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+        </div>
+        <div class="logo-text">
+          <h1>Buffers Pro+</h1>
+          <span>Inventory Management</span>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <input type="text" id="newBufferName" placeholder="Nome do novo Buffer...">
+        <button class="btn btn-primary" onclick="addBuffer()">Criar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="stats-grid" id="stats"></div>
+
+    <div id="app" class="buffers-grid"></div>
+
+    <section class="support-banner">
+      <h3>🚀 Gostou da ferramenta?</h3>
+      <p>Este projeto é mantido por apoio voluntário. Considere retribuir!</p>
+      <a href="https://mpago.la/21G5Sgn" target="_blank">💚 Apoiar via Mercado Pago</a>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "buffers_v3";
+    const DEFAULT_DATA = {
+      "Buffer Logística": {"BA01":2,"PR01":1},
+      "Buffer Expedição": {"SC02":2,"SP02":3}
+    };
+
+    let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_DATA;
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      updateStats();
+    }
+
+    function updateStats() {
+      const statsDiv = document.getElementById('stats');
+      const bufferCount = Object.keys(data).length;
+      let totalItems = 0;
+      Object.values(data).forEach(items => {
+        Object.values(items).forEach(q => totalItems += q);
+      });
+
+      statsDiv.innerHTML = `
+        <div class="stat-card"><label>Buffers Ativos</label><div>${bufferCount}</div></div>
+        <div class="stat-card"><label>Total de Peças</label><div>${totalItems}</div></div>
+        <div class="stat-card"><label>Status</label><div style="color:var(--success)">Sincronizado</div></div>
+      `;
+    }
+
+    // --- NOVA FUNÇÃO: Renomear Buffer ---
+    function renameBuffer(oldName, newElement) {
+      const newName = newElement.innerText.trim();
+      
+      if (!newName || newName === oldName) {
+        newElement.innerText = oldName;
+        return;
+      }
+
+      if (data[newName]) {
+        alert("Já existe um buffer com este nome!");
+        newElement.innerText = oldName;
+        return;
+      }
+
+      // Transfere os dados para a nova chave e deleta a antiga
+      data[newName] = data[oldName];
+      delete data[oldName];
+      
+      save();
+      render(); // Re-renderiza para atualizar as referências das funções
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      const names = Object.keys(data);
+
+      app.innerHTML = names.map(name => `
+        <div class="buffer-card">
+          <div class="card-header">
+            <div class="editable-name" 
+                 contenteditable="true" 
+                 onblur="renameBuffer('${name}', this)"
+                 onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }">
+              ${name}
+            </div>
+            <button class="btn-ghost btn" onclick="deleteBuffer('${name}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+            </button>
+          </div>
+          
+          <div class="item-list">
+            ${Object.keys(data[name]).sort().map(code => `
+              <div class="item-row">
+                <span class="item-code">${code}</span>
+                <div class="item-qty-controls">
+                  <button class="btn-qty" onclick="updateQuantity('${name}', '${code}', -1)">−</button>
+                  <span class="qty-display">${data[name][code]}</span>
+                  <button class="btn-qty" onclick="updateQuantity('${name}', '${code}', 1)">+</button>
+                  <button class="btn-ghost" onclick="removeItem('${name}', '${code}')">×</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card-footer">
+            <div class="add-item-form">
+              <input type="text" id="code_${name}" placeholder="Cód">
+              <input type="number" id="qtd_${name}" value="1" style="width: 60px">
+              <button class="btn btn-primary" onclick="addItem('${name}')">Add</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      updateStats();
+    }
+
+    function updateQuantity(buf, code, delta) {
+      data[buf][code] = Math.max(0, data[buf][code] + delta);
+      save(); render();
+    }
+
+    function addItem(buf) {
+      const code = document.getElementById(`code_${buf}`).value.toUpperCase().trim();
+      const qty = parseInt(document.getElementById(`qtd_${buf}`).value) || 0;
+      if (!code || qty <= 0) return;
+      data[buf][code] = (data[buf][code] || 0) + qty;
+      save(); render();
+    }
+
+    function addBuffer() {
+      const input = document.getElementById("newBufferName");
+      const name = input.value.trim();
+      if (!name || data[name]) return;
+      data[name] = {};
+      input.value = '';
+      save(); render();
+    }
+
+    function deleteBuffer(name) {
+      if(confirm(`Excluir o buffer "${name}"?`)) {
+        delete data[name];
+        save(); render();
+      }
+    }
+
+    function removeItem(buf, code) {
+      delete data[buf][code];
+      save(); render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
